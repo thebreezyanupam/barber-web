@@ -1,18 +1,21 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { Nav } from "@/components/common/Nav";
+import { LineupProvider } from "@/context/lineup-context";
 
 export const metadata: Metadata = {
-  title: "Craft Barber - Booking",
-  description: "Modern barber booking platform with fast Next.js performance.",
+  title: "XI War",
+  description: "Lineup builder and 1v1 football squad game powered by API-Football",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="relative antialiased">
-        <div className="glow-bar" />
-        <div className="absolute inset-0 bg-mesh opacity-40 blur-3xl" aria-hidden />
-        {children}
+      <body className="min-h-screen bg-slate-950 text-slate-100 antialiased">
+        <LineupProvider>
+          <Nav />
+          <main className="mx-auto w-full max-w-6xl px-4 py-8">{children}</main>
+        </LineupProvider>
       </body>
     </html>
   );
