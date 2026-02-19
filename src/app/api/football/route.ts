@@ -1,23 +1,31 @@
 import { NextRequest, NextResponse } from "next/server";
 
 const BASE_URL = "https://v3.football.api-sports.io";
-const ALLOWED_ENDPOINTS = new Set(["players", "players/topscorers"]);
+const ALLOWED_ENDPOINTS = {
+  players: ["search", "league", "season", "team", "page", "id"],
+  "players/topscorers": ["league", "season", "page"],
+} as const;
 
-type Endpoint = "players" | "players/topscorers";
+type Endpoint = keyof typeof ALLOWED_ENDPOINTS;
 
-const buildQuery = (searchParams: URLSearchParams) => {
+const isEndpoint = (value: string): value is Endpoint => value in ALLOWED_ENDPOINTS;
+
+const buildQuery = (endpoint: Endpoint, searchParams: URLSearchParams) => {
   const query = new URLSearchParams();
+  const allowed = new Set(ALLOWED_ENDPOINTS[endpoint]);
+
   searchParams.forEach((value, key) => {
-    if (["search", "league", "season", "team", "page", "id"].includes(key)) {
+    if (allowed.has(key as never)) {
       query.set(key, value);
     }
   });
+
   return query.toString();
 };
 
 export async function GET(req: NextRequest) {
-  const endpoint = req.nextUrl.searchParams.get("endpoint") as Endpoint | null;
-  if (!endpoint || !ALLOWED_ENDPOINTS.has(endpoint)) {
+  const endpointValue = req.nextUrl.searchParams.get("endpoint");
+  if (!endpointValue || !isEndpoint(endpointValue)) {
     return NextResponse.json({ error: "Unsupported endpoint" }, { status: 400 });
   }
 
@@ -26,14 +34,12 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Server key missing" }, { status: 500 });
   }
 
-  const query = buildQuery(req.nextUrl.searchParams);
-  const url = `${BASE_URL}/${endpoint}${query ? `?${query}` : ""}`;
+  const query = buildQuery(endpointValue, req.nextUrl.searchParams);
+  const url = `${BASE_URL}/${endpointValue}${query ? `?${query}` : ""}`;
 
   try {
     const response = await fetch(url, {
-      headers: {
-        "x-apisports-key": apiKey,
-      },
+      headers: { "x-apisports-key": apiKey },
       next: { revalidate: 300 },
     });
 

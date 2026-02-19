@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { getFormationSlots } from "@/lib/formations";
 import { getPlayersByApproxPosition } from "@/lib/api-football";
-import { Player } from "@/lib/types";
+import type { Player } from "@/lib/types";
 import { getTeamScoreBreakdown } from "@/lib/scoring";
 
 type Mode = "hotseat" | "cpu";
@@ -67,7 +67,7 @@ export default function WarPage() {
         </select>
       </div>
 
-      {loading ? <p className="panel">Loading candidates...</p> : null}
+      {loading ? <p className="panel" aria-live="polite">Loading candidates...</p> : null}
       {error ? <p className="panel text-red-400">{error}</p> : null}
 
       {!loading && !error ? (
@@ -85,7 +85,8 @@ export default function WarPage() {
                       onClick={() => {
                         setTeamA((prev) => ({ ...prev, [slot.slotId]: player }));
                         if (mode === "cpu") {
-                          const random = options[Math.floor(Math.random() * options.length)] ?? player;
+                          const pool = options.filter((candidate) => candidate.id !== player.id);
+                          const random = pool[Math.floor(Math.random() * pool.length)] ?? player;
                           setTeamB((prev) => ({ ...prev, [slot.slotId]: random }));
                         }
                       }}

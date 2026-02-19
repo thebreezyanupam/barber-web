@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useLineup } from "@/context/lineup-context";
 import { FORMATION_OPTIONS } from "@/lib/formations";
-import { Player } from "@/lib/types";
+import type { Player } from "@/lib/types";
 import { searchPlayers } from "@/lib/api-football";
 
 export default function BuilderPage() {
@@ -80,12 +80,16 @@ export default function BuilderPage() {
       {activeSlot ? (
         <div className="panel space-y-3">
           <h2 className="text-xl font-semibold">Assign player: {activeSlot.position}</h2>
-          <div className="flex gap-2">
+          <div className="flex gap-2" role="search">
             <input
               className="w-full rounded border border-slate-600 bg-slate-900 px-3 py-2"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") void onSearch();
+              }}
               placeholder="Search by player name"
+              aria-label="Search players by name"
             />
             <button className="btn" onClick={onSearch} disabled={loading}>
               {loading ? "Searching..." : "Search"}
@@ -96,6 +100,9 @@ export default function BuilderPage() {
           </div>
           {error ? <p className="text-sm text-red-400">{error}</p> : null}
           <div className="grid gap-2 md:grid-cols-2">
+            {loading ? (
+              <div className="col-span-full text-sm text-slate-400">Loading players...</div>
+            ) : null}
             {results.map((player) => (
               <button
                 key={player.id}
