@@ -1,46 +1,46 @@
-# XI War (MVP)
+# XI War
 
-XI War is a production-ready MVP built with **Next.js 14 App Router + TypeScript + Tailwind + ESLint**.
+A football lineup game built with Next.js. Pick a formation, build your starting XI from real Premier League players, then go head to head against the CPU or a friend to see whose XI scores higher.
 
 ## Features
 
-- **Lineup Builder** (`/builder`)
-  - Formation picker (`4-3-3`, `4-4-2`, `3-5-2`)
-  - Click slot → search player → assign/remove/replace
-  - Saved lineups in localStorage
-- **Playing XI War** (`/war`)
-  - 1v1 selection flow by position with 4 candidates per slot
-  - Modes: User vs CPU and Hotseat User vs User
-  - Transparent scoring: base ratings + chemistry
-- **About** (`/about`) with credits/disclaimer
+**Lineup Builder** (`/builder`)
+- Formations: 4-3-3, 4-4-2 and 3-5-2
+- Click a slot, search for a player, then assign, swap or remove them
+- Lineups are saved in the browser with localStorage
 
-## API & Security
+**Playing XI War** (`/war`)
+- Both sides pick a player for each position, from 4 candidates per slot
+- Two modes: User vs CPU, or Hotseat (two players on one screen)
+- Transparent scoring: each player's base rating plus a team chemistry bonus
 
-- Uses API-Football (API-SPORTS) through a server-side proxy route at `/api/football`.
-- API key is read from `APIFOOTBALL_KEY` in `.env.local`.
-- Proxy only allows whitelisted endpoints.
-- Player photos are rendered directly from provider URLs (not rehosted).
+## How scoring works
 
-## Setup
+- **Base score:** the player's match rating from API-Football. If a player has no rating, a stable fallback score is generated from their ID, so results stay consistent.
+- **Chemistry:** +2 for each pair of teammates from the same club and +1 for each pair from the same country, capped at +10 per team.
+- The bonus is shared across the players who earned it, and the full breakdown is shown after every match.
 
-1. Install deps
-   ```bash
-   npm install
-   ```
-2. Create env file:
-   ```bash
-   cp .env.example .env.local
-   ```
-3. Add your API key to `.env.local`:
-   ```bash
-   APIFOOTBALL_KEY=your_key_here
-   ```
-4. Run app:
-   ```bash
-   npm run dev
-   ```
+The scoring logic lives in `src/lib/scoring.ts` and has unit tests in `src/lib/scoring.test.ts`.
 
-## Quality checks
+## API and security
+
+- Player data comes from [API-Football](https://www.api-football.com/) through a server-side proxy route (`/api/football`), so the API key never reaches the browser.
+- The proxy only forwards whitelisted endpoints and query parameters.
+- Responses are cached for 5 minutes to stay within the API's rate limits.
+
+## Tech stack
+
+Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, ESLint, Node's built-in test runner
+
+## Run it locally
+
+```bash
+npm install
+cp .env.example .env.local    # then add your APIFOOTBALL_KEY
+npm run dev
+```
+
+Checks:
 
 ```bash
 npm run test
@@ -48,6 +48,6 @@ npm run lint
 npm run build
 ```
 
-## Data/Image credits
+## Credits
 
-Player data and images are provided by **API-FOOTBALL (API-SPORTS)**.
+Player data and images are provided by API-FOOTBALL (API-SPORTS). This is a fan project and is not affiliated with the Premier League or any club.
